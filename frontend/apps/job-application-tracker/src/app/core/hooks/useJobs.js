@@ -6,13 +6,17 @@ import {
   deleteJob,
 } from "../../api/jobService";
 import { STATUS_PROGRESSION } from "../constants/jobConstants";
+import { useAuth } from "./useAuth";
 
 export const useJobs = () => {
+  const { isAuthenticated } = useAuth();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   const fetchJobs = useCallback(async () => {
+    if (!isAuthenticated) return;
+
     setLoading(true);
     setError(null);
     try {
@@ -23,23 +27,11 @@ export const useJobs = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAuthenticated]);
 
   useEffect(() => {
-    const fetchJobs = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const data = await getAllJobs();
-        setJobs(data);
-      } catch (err) {
-        setError(err.message || "Failed to fetch jobs");
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchJobs();
-  }, []);
+  }, [fetchJobs]);
 
   const addJob = useCallback(
     async (formValues) => {
@@ -78,6 +70,18 @@ export const useJobs = () => {
     [fetchJobs],
   );
 
+  const editJob = useCallback(
+    async (id, jobData) => {
+      try {
+        await updateJob(id, jobData);
+        await fetchJobs();
+      } catch (err) {
+        setError(err.message || "Failed to update job");
+      }
+    },
+    [fetchJobs],
+  );
+
   return {
     jobs,
     loading,
@@ -85,6 +89,7 @@ export const useJobs = () => {
     addJob,
     removeJob,
     updateJobStatus,
+    editJob,
     refetch: fetchJobs,
   };
 };
