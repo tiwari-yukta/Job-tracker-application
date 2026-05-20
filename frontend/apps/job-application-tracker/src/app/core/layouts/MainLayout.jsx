@@ -11,5 +11,11 @@ export const MainLayout = ({ children }) => (
       </Typography>
     </header>
     <main className="app-main">{children}</main>
+    <footer
+      className="app-footer"
+      style={{ padding: 16, textAlign: "center", color: "#7a766f" }}
+    >
+      © {new Date().getFullYear()} Job Application Tracker
+    </footer>
   </div>
 );

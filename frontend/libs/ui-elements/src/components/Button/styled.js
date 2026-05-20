@@ -19,7 +19,7 @@ const buttonVariants = {
       background: #f7f6f3;
     }
   `,
-  // Outlined danger — less alarming at rest, clear on interaction
+
   danger: css`
     background: transparent;
     color: #e03e3e;
