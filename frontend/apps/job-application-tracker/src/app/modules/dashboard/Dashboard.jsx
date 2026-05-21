@@ -22,6 +22,7 @@ import {
   Footer,
   FooterAddJobButton,
   ThemeToggle,
+  ATSButton,
 } from "./style";
 
 export const Dashboard = ({
@@ -34,6 +35,7 @@ export const Dashboard = ({
   onUpdateJob,
   user,
   onLogout,
+  onOpenATS,
 }) => {
   const { isDark, toggleTheme } = useTheme();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -76,10 +78,15 @@ export const Dashboard = ({
     <Container $isDark={isDark}>
       <Header $isDark={isDark}>
         <Logo $isDark={isDark}>TrackMyJob</Logo>
-        <ThemeToggle onClick={toggleTheme}>{isDark ? "☀️" : "🌙"}</ThemeToggle>
-        <LogoutButton onClick={onLogout} $isDark={isDark}>
-          Logout
-        </LogoutButton>
+        <div style={{ display: "flex", alignItems: "center" }}>
+          {onOpenATS && <ATSButton onClick={onOpenATS}>ATS Analyzer</ATSButton>}
+          <ThemeToggle onClick={toggleTheme}>
+            {isDark ? "☀️" : "🌙"}
+          </ThemeToggle>
+          <LogoutButton onClick={onLogout} $isDark={isDark}>
+            Logout
+          </LogoutButton>
+        </div>
       </Header>
 
       <WelcomeSection $isDark={isDark}>

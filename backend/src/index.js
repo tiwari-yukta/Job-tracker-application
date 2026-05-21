@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const jobRoutes = require("./routes/jobRoutes");
 const authRoutes = require("./routes/authRoutes");
+const atsRoutes = require("./routes/atsRoutes");
 const authMiddleware = require("./middleware/authMiddleware");
 require("dotenv").config();
 
@@ -22,6 +23,9 @@ app.use("/api/auth", authRoutes);
 // Protect jobs routes with authentication
 app.use("/api/jobs", authMiddleware, jobRoutes);
 
+// ATS routes (no auth required for demo, can add later)
+app.use("/api/ats", atsRoutes);
+
 // Test route
 app.get("/", (req, res) => {
   res.json({ message: "Backend is running! 🚀" });
@@ -31,3 +35,5 @@ app.get("/", (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
+
+console.log("HF Key loaded:", !!process.env.HUGGING_FACE_API_KEY);
