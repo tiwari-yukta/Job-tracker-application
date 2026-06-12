@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button, Typography } from "@ui-elements/components";
 import { useTheme } from "../../core/context/ThemeContext";
 import { useATS } from "./hooks/useATS";
@@ -27,17 +27,31 @@ export const ATSAnalyzer = ({ isOpen, onClose }) => {
   const [jobDescription, setJobDescription] = useState("");
   const [resumeText, setResumeText] = useState("");
   const [resumeFile, setResumeFile] = useState(null);
+  const fileInputRef = useRef(null);
   const { analysis, loading, error, analyzeATS, parseResume } = useATS();
 
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
+    console.log("File selected:", file);
     if (!file) return;
 
     setResumeFile(file);
+    console.log(
+      "Calling parseResume with file:",
+      file.name,
+      file.size,
+      file.type,
+    );
     const text = await parseResume(file);
+    console.log("Parse result:", text);
     if (text) {
       setResumeText(text);
     }
+  };
+
+  const handleButtonClick = () => {
+    console.log("Button clicked, triggering file input");
+    fileInputRef.current?.click();
   };
 
   const handleAnalyze = async () => {
@@ -93,13 +107,12 @@ export const ATSAnalyzer = ({ isOpen, onClose }) => {
                 accept=".pdf"
                 onChange={handleFileUpload}
                 style={{ display: "none" }}
+                ref={fileInputRef}
                 id="resume-upload"
               />
-              <label htmlFor="resume-upload" style={{ cursor: "pointer" }}>
-                <Button type="button" size="sm">
-                  {resumeFile ? resumeFile.name : "Upload Resume (PDF)"}
-                </Button>
-              </label>
+              <Button type="button" size="sm" onClick={handleButtonClick}>
+                {resumeFile ? resumeFile.name : "Upload Resume (PDF)"}
+              </Button>
             </UploadArea>
             <TextArea
               $isDark={isDark}

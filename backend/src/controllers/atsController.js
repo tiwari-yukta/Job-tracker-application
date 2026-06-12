@@ -1,5 +1,8 @@
-const pdfParse = require("pdf-parse");
+const pdfjsLib = require("pdfjs-dist/legacy/build/pdf.js");
 const axios = require("axios");
+
+// Set up worker
+pdfjsLib.GlobalWorkerOptions.workerSrc = require("pdfjs-dist/legacy/build/pdf.worker.js");
 
 exports.analyzeATS = async (req, res) => {
   try {
@@ -146,17 +149,47 @@ ${resumeText}
 
 exports.parseResume = async (req, res) => {
   try {
+    console.log("Parse resume request received");
+    console.log("Req file:", req.file);
+    console.log("Req headers:", req.headers);
+
     if (!req.file) {
+      console.log("No file in request");
       return res.status(400).json({
         error: "No file uploaded",
       });
     }
 
-    const data = await pdfParse(req.file.buffer);
+    console.log("File details:", {
+      originalname: req.file.originalname,
+      mimetype: req.file.mimetype,
+      size: req.file.size,
+    });
+
+    // Convert Buffer to Uint8Array for pdfjs-dist
+    const uint8Array = new Uint8Array(req.file.buffer);
+
+    // Load PDF document
+    const loadingTask = pdfjsLib.getDocument({
+      data: uint8Array,
+    });
+    const pdfDocument = await loadingTask.promise;
+
+    let fullText = "";
+
+    // Extract text from all pages
+    for (let i = 1; i <= pdfDocument.numPages; i++) {
+      const page = await pdfDocument.getPage(i);
+      const textContent = await page.getTextContent();
+      const pageText = textContent.items.map((item) => item.str).join(" ");
+      fullText += pageText + "\n";
+    }
+
+    console.log("PDF parsed successfully, text length:", fullText.length);
 
     res.json({
       success: true,
-      text: data.text,
+      text: fullText,
     });
   } catch (error) {
     console.error("Resume Parse Error:", error);

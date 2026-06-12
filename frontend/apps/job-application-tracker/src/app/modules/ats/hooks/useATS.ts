@@ -43,13 +43,20 @@ export const useATS = () => {
     const formData = new FormData();
     formData.append("resume", file);
 
+    console.log("Uploading file to:", ATS_PARSE_ENDPOINT);
+    console.log("FormData entries:", Array.from(formData.entries()));
+
     try {
       const response = await fetch(ATS_PARSE_ENDPOINT, {
         method: "POST",
         body: formData,
       });
 
+      console.log("Response status:", response.status);
+      console.log("Response ok:", response.ok);
+
       const data = await response.json();
+      console.log("Response data:", data);
 
       if (data.success) {
         return data.text;
@@ -58,6 +65,7 @@ export const useATS = () => {
         return null;
       }
     } catch (err) {
+      console.error("Upload error:", err);
       setError("Error uploading resume. Make sure backend is running.");
       return null;
     } finally {
